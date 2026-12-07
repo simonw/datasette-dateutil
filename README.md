@@ -73,10 +73,8 @@ These functions can return up to 10,000 results. They will return an error if mo
 
 The `dateutil_rrule()` and `dateutil_rrule_date()` functions accept the iCalendar standard `rrule` format - see [the dateutil documentation](https://dateutil.readthedocs.io/en/stable/rrule.html#rrulestr-examples) for more examples.
 
-This format lets you specify recurrence rules such as "the next four last mondays of the month".
-
-- `dateutil_rrule(rrule, optional_dtsart)` - given an rrule returns a JSON array of ISO datetimes. The second argument is optional and will be treated as the start date for the rule.
-- `dateutil_rrule_date(rrule, optional_dtsart)` - same as `dateutil_rrule()` but returns ISO dates.
+- `dateutil_rrule(rrule, optional_dtstart)` - given an rrule returns a JSON array of ISO datetimes. The second argument is optional and will be treated as the start date for the rule.
+- `dateutil_rrule_date(rrule, optional_dtstart)` - same as `dateutil_rrule()` but returns ISO dates.
 
 Example query:
 
@@ -89,6 +87,24 @@ select
   );
 ```
 [Try the rrule example query](https://latest-with-plugins.datasette.io/fixtures?sql=select%0D%0A++dateutil_rrule('FREQ%3DHOURLY%3BCOUNT%3D5')%2C%0D%0A++dateutil_rrule_date(%0D%0A++++'FREQ%3DDAILY%3BCOUNT%3D3'%2C%0D%0A++++'1st+jan+2020'%0D%0A++)%3B)
+
+To find the last Monday of each month, use `BYDAY=-1MO`. Starting in January 2024, this query returns `["2024-01-29", "2024-02-26", "2024-03-25", "2024-04-29"]`.
+
+```sql
+select dateutil_rrule_date(
+  'FREQ=MONTHLY;BYDAY=-1MO;COUNT=4',
+  '2024-01-01'
+);
+```
+
+For a meeting at 09:30 on Tuesdays and Thursdays every other week, combine `INTERVAL=2` with `BYDAY=TU,TH`. The start date supplies the time, and `COUNT=4` counts meetings. This returns four datetimes at 09:30 on January 2, 4, 16 and 18.
+
+```sql
+select dateutil_rrule(
+  'FREQ=WEEKLY;INTERVAL=2;BYDAY=TU,TH;COUNT=4',
+  '2024-01-02 09:30'
+);
+```
 
 ### Joining data using json_each()
 
